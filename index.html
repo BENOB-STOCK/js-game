@@ -1,0 +1,1506 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>JS Quest — Learn JavaScript Through Play</title>
+    <style>
+      /* ─── Google Fonts ─────────────────────────────────────────── */
+      @import url("https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@400;500&display=swap");
+
+      /* ─── CSS Variables ─────────────────────────────────────────── */
+      :root {
+        --bg: #0b0f1a;
+        --card: #131928;
+        --card2: #1a2236;
+        --border: rgba(255, 255, 255, 0.07);
+        --accent: #f0c040;
+        --accent2: #ff6b6b;
+        --green: #4ade80;
+        --red: #f87171;
+        --text: #e8eaf0;
+        --muted: #7a839a;
+        --radius: 18px;
+        --shadow: 0 24px 64px rgba(0, 0, 0, 0.5);
+      }
+
+      /* ─── Reset & Base ──────────────────────────────────────────── */
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+      body {
+        font-family: "Syne", sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        overflow-x: hidden;
+      }
+
+      /* ─── Animated background grid ─────────────────────────────── */
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        background-image:
+          linear-gradient(rgba(240, 192, 64, 0.03) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(240, 192, 64, 0.03) 1px, transparent 1px);
+        background-size: 40px 40px;
+        pointer-events: none;
+        z-index: 0;
+      }
+
+      /* ─── Glowing blobs ─────────────────────────────────────────── */
+      .blob {
+        position: fixed;
+        border-radius: 50%;
+        filter: blur(120px);
+        opacity: 0.12;
+        pointer-events: none;
+        z-index: 0;
+        animation: drift 12s ease-in-out infinite alternate;
+      }
+      .blob-1 {
+        width: 500px;
+        height: 500px;
+        background: #f0c040;
+        top: -100px;
+        left: -100px;
+      }
+      .blob-2 {
+        width: 400px;
+        height: 400px;
+        background: #7c3aed;
+        bottom: -80px;
+        right: -80px;
+        animation-delay: -6s;
+      }
+      @keyframes drift {
+        from {
+          transform: translate(0, 0);
+        }
+        to {
+          transform: translate(30px, 20px);
+        }
+      }
+
+      /* ─── Wrapper ───────────────────────────────────────────────── */
+      #app {
+        position: relative;
+        z-index: 1;
+        width: 100%;
+        max-width: 720px;
+      }
+
+      /* ─── SCREEN helper ─────────────────────────────────────────── */
+      .screen {
+        display: none;
+      }
+      .screen.active {
+        display: block;
+      }
+
+      /* ─── Card ──────────────────────────────────────────────────── */
+      .card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 40px;
+        box-shadow: var(--shadow);
+        animation: fadeUp 0.4s ease;
+      }
+      @keyframes fadeUp {
+        from {
+          opacity: 0;
+          transform: translateY(24px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      /* ─── INTRO SCREEN ──────────────────────────────────────────── */
+      .intro-logo {
+        font-size: 3.2rem;
+        font-weight: 800;
+        letter-spacing: -1px;
+        line-height: 1;
+        margin-bottom: 8px;
+      }
+      .intro-logo span {
+        color: var(--accent);
+      }
+      .intro-tagline {
+        color: var(--muted);
+        font-size: 1rem;
+        margin-bottom: 32px;
+      }
+      .intro-stats {
+        display: flex;
+        gap: 16px;
+        margin-bottom: 36px;
+        flex-wrap: wrap;
+      }
+      .stat-pill {
+        background: var(--card2);
+        border: 1px solid var(--border);
+        border-radius: 50px;
+        padding: 8px 18px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .stat-pill .icon {
+        font-size: 1rem;
+      }
+
+      /* ─── Difficulty selector ───────────────────────────────────── */
+      .diff-label {
+        font-size: 0.85rem;
+        color: var(--muted);
+        margin-bottom: 12px;
+        font-weight: 600;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+      }
+      .diff-group {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 32px;
+        flex-wrap: wrap;
+      }
+      .diff-btn {
+        flex: 1;
+        min-width: 90px;
+        padding: 12px 8px;
+        border: 2px solid var(--border);
+        border-radius: 12px;
+        background: var(--card2);
+        color: var(--text);
+        font-family: "Syne", sans-serif;
+        font-size: 0.9rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.2s;
+        text-align: center;
+      }
+      .diff-btn:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+      .diff-btn.selected {
+        border-color: var(--accent);
+        background: rgba(240, 192, 64, 0.12);
+        color: var(--accent);
+      }
+
+      /* ─── Buttons ───────────────────────────────────────────────── */
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 14px 28px;
+        border-radius: 12px;
+        border: none;
+        font-family: "Syne", sans-serif;
+        font-size: 1rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.2s;
+      }
+      .btn-primary {
+        background: var(--accent);
+        color: #0b0f1a;
+        width: 100%;
+        justify-content: center;
+        font-size: 1.05rem;
+      }
+      .btn-primary:hover {
+        filter: brightness(1.1);
+        transform: translateY(-2px);
+        box-shadow: 0 8px 32px rgba(240, 192, 64, 0.3);
+      }
+      .btn-primary:active {
+        transform: translateY(0);
+      }
+      .btn-ghost {
+        background: var(--card2);
+        color: var(--text);
+        border: 1px solid var(--border);
+        width: 100%;
+        justify-content: center;
+        margin-top: 12px;
+      }
+      .btn-ghost:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+
+      /* ─── GAME SCREEN ───────────────────────────────────────────── */
+      /* Top bar */
+      .top-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 28px;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      .lives {
+        display: flex;
+        gap: 6px;
+        font-size: 1.3rem;
+      }
+      .score-badge {
+        background: var(--card2);
+        border: 1px solid var(--border);
+        border-radius: 50px;
+        padding: 6px 16px;
+        font-size: 0.85rem;
+        font-weight: 700;
+      }
+      .score-badge span {
+        color: var(--accent);
+      }
+
+      /* Progress bar */
+      .progress-wrap {
+        margin-bottom: 24px;
+      }
+      .progress-label {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.78rem;
+        color: var(--muted);
+        margin-bottom: 8px;
+        font-weight: 600;
+      }
+      .progress-track {
+        height: 6px;
+        background: var(--card2);
+        border-radius: 99px;
+        overflow: hidden;
+      }
+      .progress-fill {
+        height: 100%;
+        background: linear-gradient(90deg, var(--accent), #ffb020);
+        border-radius: 99px;
+        transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+
+      /* Timer */
+      .timer-wrap {
+        margin-bottom: 24px;
+      }
+      .timer-track {
+        height: 4px;
+        background: var(--card2);
+        border-radius: 99px;
+        overflow: hidden;
+      }
+      .timer-fill {
+        height: 100%;
+        background: linear-gradient(90deg, var(--green), #22d3ee);
+        border-radius: 99px;
+        transition:
+          width 0.1s linear,
+          background 0.3s;
+      }
+      .timer-fill.warning {
+        background: linear-gradient(90deg, var(--red), #f97316);
+      }
+
+      /* Topic chip */
+      .topic-chip {
+        display: inline-block;
+        background: rgba(240, 192, 64, 0.12);
+        color: var(--accent);
+        border: 1px solid rgba(240, 192, 64, 0.25);
+        border-radius: 50px;
+        padding: 4px 14px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        margin-bottom: 14px;
+      }
+
+      /* Question */
+      .question-text {
+        font-size: 1.25rem;
+        font-weight: 700;
+        line-height: 1.5;
+        margin-bottom: 8px;
+      }
+      .code-block {
+        background: #0d1117;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 16px 20px;
+        font-family: "DM Mono", monospace;
+        font-size: 0.9rem;
+        color: #c9d1d9;
+        margin: 14px 0 24px;
+        line-height: 1.7;
+        overflow-x: auto;
+        white-space: pre;
+      }
+      .code-block .kw {
+        color: #ff79c6;
+      }
+      .code-block .str {
+        color: #f1fa8c;
+      }
+      .code-block .num {
+        color: #bd93f9;
+      }
+      .code-block .fn {
+        color: #50fa7b;
+      }
+      .code-block .cmt {
+        color: #6272a4;
+      }
+
+      /* Options */
+      .options {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        margin-bottom: 24px;
+      }
+      .option-btn {
+        width: 100%;
+        text-align: left;
+        padding: 16px 20px;
+        border-radius: 12px;
+        border: 2px solid var(--border);
+        background: var(--card2);
+        color: var(--text);
+        font-family: "Syne", sans-serif;
+        font-size: 0.95rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.18s;
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+      .option-btn:not(:disabled):hover {
+        border-color: var(--accent);
+        background: rgba(240, 192, 64, 0.08);
+        transform: translateX(4px);
+      }
+      .option-btn .opt-letter {
+        width: 28px;
+        height: 28px;
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.06);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.8rem;
+        flex-shrink: 0;
+        transition: all 0.18s;
+      }
+      .option-btn.correct {
+        border-color: var(--green);
+        background: rgba(74, 222, 128, 0.1);
+        color: var(--green);
+      }
+      .option-btn.correct .opt-letter {
+        background: var(--green);
+        color: #0b0f1a;
+      }
+      .option-btn.wrong {
+        border-color: var(--red);
+        background: rgba(248, 113, 113, 0.1);
+        color: var(--red);
+        animation: shake 0.4s ease;
+      }
+      .option-btn.wrong .opt-letter {
+        background: var(--red);
+        color: #0b0f1a;
+      }
+      .option-btn:disabled {
+        cursor: default;
+      }
+      @keyframes shake {
+        0%,
+        100% {
+          transform: translateX(0);
+        }
+        25% {
+          transform: translateX(-8px);
+        }
+        75% {
+          transform: translateX(8px);
+        }
+      }
+
+      /* Hint */
+      .hint-row {
+        display: flex;
+        justify-content: flex-end;
+        margin-bottom: 10px;
+      }
+      .hint-btn {
+        background: none;
+        border: none;
+        color: var(--muted);
+        font-family: "Syne", sans-serif;
+        font-size: 0.82rem;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 0;
+        transition: color 0.2s;
+      }
+      .hint-btn:hover {
+        color: var(--accent);
+      }
+      .hint-box {
+        background: rgba(240, 192, 64, 0.08);
+        border: 1px solid rgba(240, 192, 64, 0.2);
+        border-radius: 10px;
+        padding: 12px 16px;
+        font-size: 0.88rem;
+        color: var(--accent);
+        margin-bottom: 16px;
+        display: none;
+        animation: fadeUp 0.3s ease;
+      }
+      .hint-box.show {
+        display: block;
+      }
+
+      /* Feedback */
+      .feedback-box {
+        border-radius: 12px;
+        padding: 16px 20px;
+        font-size: 0.9rem;
+        line-height: 1.6;
+        display: none;
+        animation: fadeUp 0.3s ease;
+        margin-bottom: 20px;
+      }
+      .feedback-box.correct {
+        background: rgba(74, 222, 128, 0.1);
+        border: 1px solid rgba(74, 222, 128, 0.25);
+      }
+      .feedback-box.wrong {
+        background: rgba(248, 113, 113, 0.08);
+        border: 1px solid rgba(248, 113, 113, 0.2);
+      }
+      .feedback-box.show {
+        display: block;
+      }
+      .feedback-title {
+        font-weight: 800;
+        margin-bottom: 6px;
+        font-size: 1rem;
+      }
+
+      /* ─── GAME OVER SCREEN ──────────────────────────────────────── */
+      .go-emoji {
+        font-size: 3.5rem;
+        margin-bottom: 12px;
+      }
+      .go-title {
+        font-size: 2rem;
+        font-weight: 800;
+        margin-bottom: 6px;
+      }
+      .go-sub {
+        color: var(--muted);
+        font-size: 0.95rem;
+        margin-bottom: 28px;
+      }
+
+      /* ─── RESULTS SCREEN ────────────────────────────────────────── */
+      .result-ring-wrap {
+        display: flex;
+        justify-content: center;
+        margin-bottom: 28px;
+      }
+      .result-ring {
+        width: 150px;
+        height: 150px;
+        border-radius: 50%;
+        background: conic-gradient(var(--accent) 0%, var(--card2) 0%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+      }
+      .result-ring::before {
+        content: "";
+        position: absolute;
+        inset: 12px;
+        border-radius: 50%;
+        background: var(--card);
+      }
+      .result-pct {
+        position: relative;
+        z-index: 1;
+        font-size: 2rem;
+        font-weight: 800;
+        color: var(--accent);
+      }
+      .result-title {
+        font-size: 1.8rem;
+        font-weight: 800;
+        margin-bottom: 6px;
+        text-align: center;
+      }
+      .result-msg {
+        color: var(--muted);
+        text-align: center;
+        margin-bottom: 28px;
+        font-size: 0.95rem;
+        line-height: 1.6;
+      }
+      .result-breakdown {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+        margin-bottom: 28px;
+      }
+      .rb-item {
+        background: var(--card2);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 16px 10px;
+        text-align: center;
+      }
+      .rb-val {
+        font-size: 1.6rem;
+        font-weight: 800;
+        color: var(--accent);
+      }
+      .rb-label {
+        font-size: 0.75rem;
+        color: var(--muted);
+        font-weight: 600;
+        margin-top: 4px;
+      }
+
+      /* ─── Responsive ────────────────────────────────────────────── */
+      @media (max-width: 520px) {
+        .card {
+          padding: 24px 18px;
+        }
+        .question-text {
+          font-size: 1.1rem;
+        }
+        .result-breakdown {
+          grid-template-columns: repeat(3, 1fr);
+          gap: 8px;
+        }
+        .rb-val {
+          font-size: 1.3rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Background blobs -->
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+
+    <div id="app">
+      <!-- ═══ INTRO SCREEN ════════════════════════════════════ -->
+      <div id="screen-intro" class="screen active">
+        <div class="card">
+          <div class="intro-logo">JS<span>Quest</span> ⚡</div>
+          <p class="intro-tagline">
+            Master JavaScript through quick-fire challenges
+          </p>
+
+          <div class="intro-stats">
+            <div class="stat-pill">
+              <span class="icon">🧩</span> 20 Questions
+            </div>
+            <div class="stat-pill">
+              <span class="icon">💡</span> Hints Included
+            </div>
+            <div class="stat-pill"><span class="icon">❤️</span> 3 Lives</div>
+            <div class="stat-pill"><span class="icon">⏱️</span> Timed</div>
+          </div>
+
+          <div class="diff-label">Choose Difficulty</div>
+          <div class="diff-group">
+            <button class="diff-btn selected" data-diff="easy">🟢 Easy</button>
+            <button class="diff-btn" data-diff="medium">🟡 Medium</button>
+            <button class="diff-btn" data-diff="hard">🔴 Hard</button>
+          </div>
+
+          <button class="btn btn-primary" id="start-btn">
+            Start Playing →
+          </button>
+        </div>
+      </div>
+
+      <!-- ═══ GAME SCREEN ══════════════════════════════════════ -->
+      <div id="screen-game" class="screen">
+        <div class="card">
+          <!-- Top bar: lives + score -->
+          <div class="top-bar">
+            <div class="lives" id="lives-display"></div>
+            <div class="score-badge">Score: <span id="score-val">0</span></div>
+            <div class="score-badge">
+              Streak: <span id="streak-val">0</span>🔥
+            </div>
+          </div>
+
+          <!-- Progress -->
+          <div class="progress-wrap">
+            <div class="progress-label">
+              <span id="q-label">Question 1 of 20</span>
+              <span id="diff-label-display">Easy</span>
+            </div>
+            <div class="progress-track">
+              <div
+                class="progress-fill"
+                id="progress-fill"
+                style="width: 0%"
+              ></div>
+            </div>
+          </div>
+
+          <!-- Timer -->
+          <div class="timer-wrap">
+            <div class="timer-track">
+              <div class="timer-fill" id="timer-fill" style="width: 100%"></div>
+            </div>
+          </div>
+
+          <!-- Topic chip -->
+          <div class="topic-chip" id="topic-chip">Variables</div>
+
+          <!-- Question -->
+          <div class="question-text" id="question-text"></div>
+          <div class="code-block" id="code-block" style="display: none"></div>
+
+          <!-- Hint -->
+          <div class="hint-row">
+            <button class="hint-btn" id="hint-btn">
+              💡 Use Hint <span id="hints-left">(3 left)</span>
+            </button>
+          </div>
+          <div class="hint-box" id="hint-box"></div>
+
+          <!-- Options -->
+          <div class="options" id="options"></div>
+
+          <!-- Feedback -->
+          <div class="feedback-box" id="feedback-box">
+            <div class="feedback-title" id="feedback-title"></div>
+            <div id="feedback-text"></div>
+          </div>
+
+          <!-- Next button -->
+          <button class="btn btn-primary" id="next-btn" style="display: none">
+            Next Question →
+          </button>
+        </div>
+      </div>
+
+      <!-- ═══ GAME OVER SCREEN ════════════════════════════════ -->
+      <div id="screen-gameover" class="screen">
+        <div class="card" style="text-align: center">
+          <div class="go-emoji">💀</div>
+          <div class="go-title">Out of Lives!</div>
+          <div class="go-sub">
+            You ran out of hearts on question
+            <span id="go-q"></span>.<br />Better luck next time!
+          </div>
+          <div class="result-breakdown" style="margin-bottom: 28px">
+            <div class="rb-item">
+              <div class="rb-val" id="go-score">0</div>
+              <div class="rb-label">Score</div>
+            </div>
+            <div class="rb-item">
+              <div class="rb-val" id="go-correct">0</div>
+              <div class="rb-label">Correct</div>
+            </div>
+            <div class="rb-item">
+              <div class="rb-val" id="go-streak">0</div>
+              <div class="rb-label">Best Streak</div>
+            </div>
+          </div>
+          <button class="btn btn-primary" id="go-retry-btn">
+            🔄 Try Again
+          </button>
+          <button class="btn btn-ghost" id="go-menu-btn">← Back to Menu</button>
+        </div>
+      </div>
+
+      <!-- ═══ RESULTS SCREEN ══════════════════════════════════ -->
+      <div id="screen-results" class="screen">
+        <div class="card">
+          <div class="result-ring-wrap">
+            <div class="result-ring" id="result-ring">
+              <div class="result-pct" id="result-pct">0%</div>
+            </div>
+          </div>
+          <div class="result-title" id="result-title">🎉 Amazing!</div>
+          <div class="result-msg" id="result-msg"></div>
+          <div class="result-breakdown">
+            <div class="rb-item">
+              <div class="rb-val" id="res-correct">0</div>
+              <div class="rb-label">Correct</div>
+            </div>
+            <div class="rb-item">
+              <div class="rb-val" id="res-wrong">0</div>
+              <div class="rb-label">Wrong</div>
+            </div>
+            <div class="rb-item">
+              <div class="rb-val" id="res-streak">0</div>
+              <div class="rb-label">Best Streak</div>
+            </div>
+          </div>
+          <div class="result-breakdown">
+            <div class="rb-item">
+              <div class="rb-val" id="res-score">0</div>
+              <div class="rb-label">Score</div>
+            </div>
+            <div class="rb-item">
+              <div class="rb-val" id="res-best">0</div>
+              <div class="rb-label">Best Ever</div>
+            </div>
+            <div class="rb-item">
+              <div class="rb-val" id="res-time">0s</div>
+              <div class="rb-label">Avg. Time</div>
+            </div>
+          </div>
+          <button class="btn btn-primary" id="play-again-btn">
+            🔄 Play Again
+          </button>
+          <button class="btn btn-ghost" id="menu-btn">← Back to Menu</button>
+        </div>
+      </div>
+    </div>
+    <!-- /app -->
+
+    <script>
+      /* ════════════════════════════════════════════════════════════════
+   JS QUEST — COMPLETE QUESTION BANK
+   Topics: variables, data types, functions, arrays, loops,
+           DOM, events, arrow functions, objects, promises
+   ════════════════════════════════════════════════════════════════ */
+
+      const ALL_QUESTIONS = [
+        /* ── VARIABLES ─────────────────────────────────────── */
+        {
+          topic: "Variables",
+          difficulty: "easy",
+          question:
+            "Which keyword creates a variable that CANNOT be reassigned?",
+          code: null,
+          options: ["var", "let", "const", "static"],
+          correct: 2,
+          hint: "Think 'constant' — something that doesn't change.",
+          explanation:
+            "<b>const</b> declares a variable that cannot be reassigned after its initial value. Use it whenever the binding itself won't change — it makes your intent clear and prevents accidental reassignment.",
+        },
+        {
+          topic: "Variables",
+          difficulty: "easy",
+          question:
+            "What is the scope of a variable declared with <code>let</code>?",
+          code: null,
+          options: [
+            "Global scope",
+            "Function scope",
+            "Block scope",
+            "Module scope",
+          ],
+          correct: 2,
+          hint: "Curly braces {} create this type of scope.",
+          explanation:
+            "<b>let</b> is block-scoped: it only exists inside the nearest enclosing {} block (if-statement, loop, etc.). This is safer than <b>var</b>, which is function-scoped and can leak out of blocks.",
+        },
+        {
+          topic: "Variables",
+          difficulty: "medium",
+          question: "What will this code output?",
+          code: `console.log(<span class="kw">typeof</span> x);
+<span class="kw">var</span> x = <span class="num">5</span>;`,
+          options: ["ReferenceError", '"undefined"', '"number"', '"var"'],
+          correct: 1,
+          hint: "var declarations are moved to the top of their scope, but not their values.",
+          explanation:
+            "<b>Hoisting!</b> var declarations are hoisted to the top of their function/global scope, but the <i>assignment</i> stays in place. So x is declared but not yet assigned when console.log runs → <code>undefined</code>.",
+        },
+        {
+          topic: "Variables",
+          difficulty: "hard",
+          question: "What does this print?",
+          code: `<span class="kw">const</span> obj = { a: <span class="num">1</span> };
+obj.a = <span class="num">2</span>;
+console.log(obj.a);`,
+          options: ["TypeError", "1", "2", "undefined"],
+          correct: 2,
+          hint: "const prevents reassignment of the variable, not mutation of the value.",
+          explanation:
+            "<b>const</b> only prevents you from reassigning the variable (e.g., <code>obj = something</code>), but the object it points to is still mutable. So <code>obj.a = 2</code> works fine and prints <b>2</b>.",
+        },
+
+        /* ── DATA TYPES ─────────────────────────────────────── */
+        {
+          topic: "Data Types",
+          difficulty: "easy",
+          question: "How many primitive data types does JavaScript have?",
+          code: null,
+          options: ["5", "6", "7", "8"],
+          correct: 2,
+          hint: "Count: string, number, bigint, boolean, undefined, symbol, null",
+          explanation:
+            "JavaScript has <b>7 primitive types</b>: string, number, bigint, boolean, undefined, symbol, and null. Everything else (arrays, functions, objects) is an object.",
+        },
+        {
+          topic: "Data Types",
+          difficulty: "easy",
+          question: "What does <code>typeof null</code> return?",
+          code: null,
+          options: ['"null"', '"undefined"', '"object"', '"boolean"'],
+          correct: 2,
+          hint: "This is a famous JavaScript quirk from its early days.",
+          explanation:
+            "<b>typeof null === 'object'</b> — a long-standing bug in JavaScript that can't be fixed for backward compatibility. Always use <code>=== null</code> to check for null, not typeof.",
+        },
+        {
+          topic: "Data Types",
+          difficulty: "medium",
+          question: "What is the result?",
+          code: `console.log(<span class="num">1</span> + <span class="str">"2"</span>);`,
+          options: ["3", '"12"', "NaN", "TypeError"],
+          correct: 1,
+          hint: "When you mix a number and a string with +, JavaScript tries to be helpful.",
+          explanation:
+            "The <b>+</b> operator with a string triggers <b>string concatenation</b>, not addition. The number 1 is coerced to the string '1', so the result is the string <b>'12'</b>. This is called type coercion.",
+        },
+        {
+          topic: "Data Types",
+          difficulty: "hard",
+          question: "What does this evaluate to?",
+          code: `console.log([] + []);`,
+          options: ['""', "0", "[]", "undefined"],
+          correct: 0,
+          hint: "Arrays are converted to strings before the + runs.",
+          explanation:
+            "Both arrays convert to empty strings (<code>[].toString() === ''</code>), so <code>'' + ''</code> gives an <b>empty string ''</b>. This is why JavaScript's type coercion can be surprising!",
+        },
+
+        /* ── FUNCTIONS ──────────────────────────────────────── */
+        {
+          topic: "Functions",
+          difficulty: "easy",
+          question:
+            "Which is the correct arrow function syntax to double a number?",
+          code: null,
+          options: [
+            "double => x { return x * 2 }",
+            "const double = (x) => x * 2;",
+            "function double => x * 2;",
+            "const double = x => { x * 2 };",
+          ],
+          correct: 1,
+          hint: "Arrow functions use => and can implicitly return a single expression.",
+          explanation:
+            "<b>(x) => x * 2</b> is correct. When an arrow function body is a single expression (no curly braces), it's <i>implicitly returned</i>. Option D has curly braces but no return keyword, so it returns undefined.",
+        },
+        {
+          topic: "Functions",
+          difficulty: "medium",
+          question: "What will this log?",
+          code: `<span class="kw">function</span> <span class="fn">greet</span>(name = <span class="str">"World"</span>) {
+  console.log(<span class="str">"Hello, "</span> + name);
+}
+<span class="fn">greet</span>();`,
+          options: ["Hello, undefined", "Hello, World", "Hello, name", "Error"],
+          correct: 1,
+          hint: "Look at the function parameter definition carefully.",
+          explanation:
+            "ES6 <b>default parameters</b>! When <code>greet()</code> is called without arguments, <code>name</code> uses its default value <b>'World'</b>. If you pass a value, it overrides the default.",
+        },
+        {
+          topic: "Functions",
+          difficulty: "hard",
+          question: "What does this log?",
+          code: `<span class="kw">const</span> add = (a) => (b) => a + b;
+console.log(<span class="fn">add</span>(<span class="num">3</span>)(<span class="num">4</span>));`,
+          options: ["NaN", "34", "7", "TypeError"],
+          correct: 2,
+          hint: "This is called currying — functions returning functions.",
+          explanation:
+            "<b>Currying!</b> <code>add(3)</code> returns a new function <code>(b) => 3 + b</code>. Calling that with <code>(4)</code> gives <b>7</b>. Currying lets you create reusable, partially-applied functions.",
+        },
+
+        /* ── ARRAYS ─────────────────────────────────────────── */
+        {
+          topic: "Arrays",
+          difficulty: "easy",
+          question: "Which method adds an element to the END of an array?",
+          code: null,
+          options: ["unshift()", "push()", "concat()", "append()"],
+          correct: 1,
+          hint: "Think: 'push' something onto a stack.",
+          explanation:
+            "<b>push()</b> adds one or more elements to the end of an array and returns the new length. Its counterpart <code>pop()</code> removes the last element. <code>unshift()</code> adds to the beginning.",
+        },
+        {
+          topic: "Arrays",
+          difficulty: "medium",
+          question: "What does this return?",
+          code: `<span class="kw">const</span> nums = [<span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>, <span class="num">4</span>];
+<span class="kw">const</span> result = nums.<span class="fn">map</span>(n => n * <span class="num">2</span>);
+console.log(result);`,
+          options: ["[1,2,3,4]", "[2,4,6,8]", "8", "undefined"],
+          correct: 1,
+          hint: "map() transforms every element and returns a NEW array.",
+          explanation:
+            "<b>map()</b> creates a brand new array by applying the callback to each element. The original array is untouched. Here, each number is doubled, so we get <b>[2, 4, 6, 8]</b>.",
+        },
+        {
+          topic: "Arrays",
+          difficulty: "hard",
+          question: "What does this return?",
+          code: `<span class="kw">const</span> arr = [<span class="num">1</span>,<span class="num">2</span>,<span class="num">3</span>];
+<span class="kw">const</span> sum = arr.<span class="fn">reduce</span>((acc, n) => acc + n, <span class="num">0</span>);
+console.log(sum);`,
+          options: ["[1,2,3]", "123", "6", "undefined"],
+          correct: 2,
+          hint: "reduce accumulates values into a single result, starting from 0.",
+          explanation:
+            "<b>reduce()</b> collapses an array into one value. It runs the callback for each element, passing the accumulated result forward: 0+1=1, 1+2=3, 3+3=<b>6</b>. The 0 is the initial accumulator value.",
+        },
+
+        /* ── LOOPS ──────────────────────────────────────────── */
+        {
+          topic: "Loops",
+          difficulty: "easy",
+          question: "How many times will this loop run?",
+          code: `<span class="kw">for</span> (<span class="kw">let</span> i = <span class="num">0</span>; i < <span class="num">5</span>; i++) {
+  console.log(i);
+}`,
+          options: ["4 times", "5 times", "6 times", "Infinite"],
+          correct: 1,
+          hint: "The loop starts at 0 and stops BEFORE reaching 5.",
+          explanation:
+            "The loop runs for i = 0, 1, 2, 3, 4 — that's <b>5 times</b>. The condition is <code>i < 5</code>, so when i reaches 5 the condition is false and the loop stops.",
+        },
+        {
+          topic: "Loops",
+          difficulty: "medium",
+          question: "What is the difference between for...in and for...of?",
+          code: null,
+          options: [
+            "They are identical",
+            "for...in loops over values, for...of over keys",
+            "for...in loops over keys/indices, for...of over values",
+            "for...of only works on objects",
+          ],
+          correct: 2,
+          hint: "One gives you the INDEX/KEY, the other gives you the VALUE directly.",
+          explanation:
+            "<b>for...in</b> iterates over the <i>keys</i> (property names / array indices). <b>for...of</b> iterates over the <i>values</i> of iterables (arrays, strings, Maps, Sets). Use for...of for arrays to get the actual values.",
+        },
+
+        /* ── DOM ────────────────────────────────────────────── */
+        {
+          topic: "DOM",
+          difficulty: "easy",
+          question:
+            "Which method selects the FIRST element matching a CSS selector?",
+          code: null,
+          options: [
+            "getElementById()",
+            "getElementsByClassName()",
+            "querySelector()",
+            "querySelectorAll()",
+          ],
+          correct: 2,
+          hint: "It accepts any valid CSS selector string.",
+          explanation:
+            "<b>querySelector()</b> returns the first element that matches the CSS selector. <code>querySelectorAll()</code> returns ALL matches as a NodeList. They're very flexible — you can use class, ID, tag, or any CSS selector.",
+        },
+        {
+          topic: "DOM",
+          difficulty: "medium",
+          question: "What does this code do?",
+          code: `<span class="kw">const</span> el = document.<span class="fn">querySelector</span>(<span class="str">'#box'</span>);
+el.style.display = <span class="str">'none'</span>;`,
+          options: [
+            "Deletes the element from the DOM",
+            "Hides the element but it still occupies space",
+            "Hides the element and removes it from the layout",
+            "Changes the element's opacity to 0",
+          ],
+          correct: 2,
+          hint: "display:none vs visibility:hidden behave differently.",
+          explanation:
+            "<b>display: none</b> completely hides the element AND removes it from the layout — no space is reserved. Compare with <code>visibility: hidden</code>, which hides but keeps the space, and <code>opacity: 0</code>, which hides but keeps space and interactivity.",
+        },
+
+        /* ── EVENTS ─────────────────────────────────────────── */
+        {
+          topic: "Events",
+          difficulty: "easy",
+          question:
+            "How do you correctly add a click event listener in modern JavaScript?",
+          code: null,
+          options: [
+            'btn.onclick = "handleClick()"',
+            "btn.click(handleClick)",
+            'btn.addEventListener("click", handleClick)',
+            'btn.addEvent("click", handleClick)',
+          ],
+          correct: 2,
+          hint: "The method name is addEventListener with two arguments.",
+          explanation:
+            "<b>addEventListener(eventType, callback)</b> is the modern, preferred way to attach event handlers. It lets you add multiple listeners for the same event, unlike the onclick property which only allows one.",
+        },
+        {
+          topic: "Events",
+          difficulty: "hard",
+          question: "What does <code>event.preventDefault()</code> do?",
+          code: null,
+          options: [
+            "Stops the event from bubbling up the DOM",
+            "Prevents the browser's default behavior for that event",
+            "Removes the event listener",
+            "Prevents the event from firing",
+          ],
+          correct: 1,
+          hint: "Think of what a browser does by default when you click a link.",
+          explanation:
+            "<b>preventDefault()</b> stops the browser's <i>default action</i> — for example, preventing page navigation when clicking a link, or preventing form submission. To stop bubbling, you'd use <code>stopPropagation()</code>.",
+        },
+      ];
+
+      /* ════════════════════════════════════════════════════════════════
+   GAME STATE
+   ════════════════════════════════════════════════════════════════ */
+      const state = {
+        difficulty: "easy",
+        questions: [],
+        current: 0,
+        score: 0,
+        lives: 3,
+        streak: 0,
+        bestStreak: 0,
+        hintsLeft: 3,
+        answered: false,
+        timerInterval: null,
+        timerStart: 0,
+        totalTime: 0,
+        correctCount: 0,
+        wrongCount: 0,
+        timerDuration: 20, // seconds (changes by difficulty)
+        timeLeft: 20,
+      };
+
+      /* ════════════════════════════════════════════════════════════════
+   UTILITIES
+   ════════════════════════════════════════════════════════════════ */
+      const $ = (id) => document.getElementById(id);
+      const letters = ["A", "B", "C", "D"];
+
+      function showScreen(id) {
+        document
+          .querySelectorAll(".screen")
+          .forEach((s) => s.classList.remove("active"));
+        $(`screen-${id}`).classList.add("active");
+      }
+
+      function shuffle(arr) {
+        return [...arr].sort(() => Math.random() - 0.5);
+      }
+
+      function getTimerDuration(diff) {
+        return diff === "easy" ? 25 : diff === "medium" ? 18 : 12;
+      }
+
+      function getBestScore() {
+        return parseInt(localStorage.getItem("jsquest_best") || "0");
+      }
+      function saveBestScore(score) {
+        if (score > getBestScore()) localStorage.setItem("jsquest_best", score);
+      }
+
+      /* ════════════════════════════════════════════════════════════════
+   INTRO SCREEN
+   ════════════════════════════════════════════════════════════════ */
+      document.querySelectorAll(".diff-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document
+            .querySelectorAll(".diff-btn")
+            .forEach((b) => b.classList.remove("selected"));
+          btn.classList.add("selected");
+          state.difficulty = btn.dataset.diff;
+        });
+      });
+
+      $("start-btn").addEventListener("click", startGame);
+
+      /* ════════════════════════════════════════════════════════════════
+   START GAME
+   ════════════════════════════════════════════════════════════════ */
+      function startGame() {
+        // Filter and shuffle questions for the selected difficulty
+        // Include easy questions always; for medium add medium; for hard add all
+        let pool = ALL_QUESTIONS.filter((q) => {
+          if (state.difficulty === "easy") return q.difficulty === "easy";
+          if (state.difficulty === "medium") return q.difficulty !== "hard";
+          return true; // hard: all
+        });
+        state.questions = shuffle(pool).slice(0, 20);
+        if (state.questions.length < 20) {
+          // If fewer than 20, cycle through
+          while (state.questions.length < 20)
+            state.questions.push(...shuffle(pool));
+          state.questions = state.questions.slice(0, 20);
+        }
+
+        state.current = 0;
+        state.score = 0;
+        state.lives = 3;
+        state.streak = 0;
+        state.bestStreak = 0;
+        state.hintsLeft = 3;
+        state.correctCount = 0;
+        state.wrongCount = 0;
+        state.totalTime = 0;
+        state.timerDuration = getTimerDuration(state.difficulty);
+
+        showScreen("game");
+        loadQuestion();
+      }
+
+      /* ════════════════════════════════════════════════════════════════
+   LOAD QUESTION
+   ════════════════════════════════════════════════════════════════ */
+      function loadQuestion() {
+        const q = state.questions[state.current];
+        state.answered = false;
+
+        // Reset UI
+        $("hint-box").classList.remove("show");
+        $("hint-box").textContent = "";
+        $("feedback-box").className = "feedback-box";
+        $("next-btn").style.display = "none";
+        $("hint-btn").disabled = false;
+
+        // Lives display
+        $("lives-display").innerHTML =
+          "❤️".repeat(state.lives) + "🖤".repeat(3 - state.lives);
+
+        // Score & streak
+        $("score-val").textContent = state.score;
+        $("streak-val").textContent = state.streak;
+
+        // Progress
+        const pct = (state.current / state.questions.length) * 100;
+        $("progress-fill").style.width = pct + "%";
+        $("q-label").textContent =
+          `Question ${state.current + 1} of ${state.questions.length}`;
+        $("diff-label-display").textContent =
+          state.difficulty.charAt(0).toUpperCase() + state.difficulty.slice(1);
+
+        // Topic
+        $("topic-chip").textContent = q.topic;
+
+        // Question text
+        $("question-text").innerHTML = q.question;
+
+        // Code block
+        if (q.code) {
+          $("code-block").innerHTML = q.code;
+          $("code-block").style.display = "block";
+        } else {
+          $("code-block").style.display = "none";
+        }
+
+        // Hint counter
+        $("hints-left").textContent = `(${state.hintsLeft} left)`;
+
+        // Options
+        const optionsEl = $("options");
+        optionsEl.innerHTML = "";
+        q.options.forEach((opt, i) => {
+          const btn = document.createElement("button");
+          btn.className = "option-btn";
+          btn.innerHTML = `<span class="opt-letter">${letters[i]}</span>${opt}`;
+          btn.addEventListener("click", () => selectAnswer(i));
+          optionsEl.appendChild(btn);
+        });
+
+        // Timer
+        startTimer();
+      }
+
+      /* ════════════════════════════════════════════════════════════════
+   TIMER
+   ════════════════════════════════════════════════════════════════ */
+      function startTimer() {
+        clearInterval(state.timerInterval);
+        state.timeLeft = state.timerDuration;
+        state.timerStart = Date.now();
+
+        updateTimerBar();
+
+        state.timerInterval = setInterval(() => {
+          state.timeLeft -= 0.1;
+          if (state.timeLeft <= 0) {
+            state.timeLeft = 0;
+            updateTimerBar();
+            clearInterval(state.timerInterval);
+            if (!state.answered) timeUp();
+          } else {
+            updateTimerBar();
+          }
+        }, 100);
+      }
+
+      function updateTimerBar() {
+        const pct = (state.timeLeft / state.timerDuration) * 100;
+        const fill = $("timer-fill");
+        fill.style.width = pct + "%";
+        fill.classList.toggle("warning", pct < 30);
+      }
+
+      function timeUp() {
+        state.answered = true;
+        state.totalTime += state.timerDuration;
+        loseLife();
+        showFeedback(false, null);
+      }
+
+      /* ════════════════════════════════════════════════════════════════
+   SELECT ANSWER
+   ════════════════════════════════════════════════════════════════ */
+      function selectAnswer(idx) {
+        if (state.answered) return;
+        state.answered = true;
+        clearInterval(state.timerInterval);
+
+        const elapsed = state.timerDuration - state.timeLeft;
+        state.totalTime += elapsed;
+
+        const q = state.questions[state.current];
+        const correct = idx === q.correct;
+        const btns = $("options").querySelectorAll(".option-btn");
+
+        // Disable all buttons
+        btns.forEach((b) => (b.disabled = true));
+
+        // Mark selected
+        btns[idx].classList.add(correct ? "correct" : "wrong");
+
+        // Show correct answer if wrong
+        if (!correct) {
+          btns[q.correct].classList.add("correct");
+          loseLife();
+        } else {
+          // Score: base points + speed bonus
+          const speedBonus = Math.floor(state.timeLeft * 2);
+          const diffBonus =
+            state.difficulty === "hard"
+              ? 30
+              : state.difficulty === "medium"
+                ? 20
+                : 10;
+          state.score += diffBonus + speedBonus;
+          state.streak++;
+          if (state.streak > state.bestStreak) state.bestStreak = state.streak;
+          state.correctCount++;
+        }
+
+        $("score-val").textContent = state.score;
+        $("streak-val").textContent = state.streak;
+
+        showFeedback(correct, idx);
+      }
+
+      /* ════════════════════════════════════════════════════════════════
+   LOSE LIFE
+   ════════════════════════════════════════════════════════════════ */
+      function loseLife() {
+        state.lives--;
+        state.streak = 0;
+        state.wrongCount++;
+        $("lives-display").innerHTML =
+          "❤️".repeat(state.lives) + "🖤".repeat(3 - state.lives);
+      }
+
+      /* ════════════════════════════════════════════════════════════════
+   FEEDBACK
+   ════════════════════════════════════════════════════════════════ */
+      function showFeedback(correct, selectedIdx) {
+        const q = state.questions[state.current];
+        const box = $("feedback-box");
+
+        if (state.lives <= 0 && !correct) {
+          // Game over — defer showing to let animation play
+          setTimeout(showGameOver, 900);
+          return;
+        }
+
+        if (correct) {
+          box.className = "feedback-box correct show";
+          $("feedback-title").textContent = getCorrectMsg();
+          $("feedback-text").innerHTML = q.explanation;
+        } else if (selectedIdx === null) {
+          box.className = "feedback-box wrong show";
+          $("feedback-title").textContent = "⏰ Time's up!";
+          $("feedback-text").innerHTML =
+            `The correct answer was <b>${letters[q.correct]}: ${q.options[q.correct]}</b><br>${q.explanation}`;
+          // Mark correct button
+          const btns = $("options").querySelectorAll(".option-btn");
+          btns.forEach((b) => (b.disabled = true));
+          btns[q.correct].classList.add("correct");
+        } else {
+          box.className = "feedback-box wrong show";
+          $("feedback-title").textContent = getWrongMsg();
+          $("feedback-text").innerHTML =
+            `The correct answer was <b>${letters[q.correct]}: ${q.options[q.correct]}</b><br>${q.explanation}`;
+        }
+
+        $("next-btn").style.display = "flex";
+      }
+
+      function getCorrectMsg() {
+        const msgs = [
+          "✅ Correct!",
+          "🎯 Nailed it!",
+          "🔥 Excellent!",
+          "⚡ Perfect!",
+          "💪 That's right!",
+        ];
+        return msgs[Math.floor(Math.random() * msgs.length)];
+      }
+      function getWrongMsg() {
+        const msgs = [
+          "❌ Not quite...",
+          "😬 Wrong answer",
+          "💡 Almost there!",
+          "🤔 Not this time",
+          "📚 Keep learning!",
+        ];
+        return msgs[Math.floor(Math.random() * msgs.length)];
+      }
+
+      /* ════════════════════════════════════════════════════════════════
+   NEXT QUESTION
+   ════════════════════════════════════════════════════════════════ */
+      $("next-btn").addEventListener("click", () => {
+        state.current++;
+        if (state.current >= state.questions.length) {
+          showResults();
+        } else {
+          loadQuestion();
+        }
+      });
+
+      /* ════════════════════════════════════════════════════════════════
+   HINT SYSTEM
+   ════════════════════════════════════════════════════════════════ */
+      $("hint-btn").addEventListener("click", () => {
+        if (state.hintsLeft <= 0 || state.answered) return;
+        const q = state.questions[state.current];
+        state.hintsLeft--;
+        $("hints-left").textContent = `(${state.hintsLeft} left)`;
+        $("hint-box").textContent = "💡 " + q.hint;
+        $("hint-box").classList.add("show");
+        if (state.hintsLeft === 0) $("hint-btn").disabled = true;
+      });
+
+      /* ════════════════════════════════════════════════════════════════
+   GAME OVER SCREEN
+   ════════════════════════════════════════════════════════════════ */
+      function showGameOver() {
+        clearInterval(state.timerInterval);
+        $("go-q").textContent = state.current + 1;
+        $("go-score").textContent = state.score;
+        $("go-correct").textContent = state.correctCount;
+        $("go-streak").textContent = state.bestStreak;
+        showScreen("gameover");
+      }
+
+      $("go-retry-btn").addEventListener("click", startGame);
+      $("go-menu-btn").addEventListener("click", () => showScreen("intro"));
+
+      /* ════════════════════════════════════════════════════════════════
+   RESULTS SCREEN
+   ════════════════════════════════════════════════════════════════ */
+      function showResults() {
+        clearInterval(state.timerInterval);
+        saveBestScore(state.score);
+
+        const total = state.questions.length;
+        const pct = Math.round((state.correctCount / total) * 100);
+        const avgTime = state.totalTime / total;
+
+        $("res-correct").textContent = state.correctCount;
+        $("res-wrong").textContent = state.wrongCount;
+        $("res-streak").textContent = state.bestStreak;
+        $("res-score").textContent = state.score;
+        $("res-best").textContent = getBestScore();
+        $("res-time").textContent = avgTime.toFixed(1) + "s";
+        $("result-pct").textContent = pct + "%";
+
+        // Animate the ring
+        const ring = $("result-ring");
+        ring.style.background = `conic-gradient(var(--accent) ${pct * 3.6}deg, var(--card2) ${pct * 3.6}deg)`;
+
+        // Title & message based on score
+        let title, msg;
+        if (pct >= 90) {
+          title = "🏆 JavaScript Master!";
+          msg =
+            "Outstanding! You have a deep understanding of JavaScript fundamentals. You're ready to build real projects!";
+        } else if (pct >= 75) {
+          title = "🎉 Great Job!";
+          msg =
+            "You know your JavaScript well! A few areas to polish, but you're well on your way to being a JS pro.";
+        } else if (pct >= 55) {
+          title = "👍 Good Effort!";
+          msg =
+            "Solid foundation! Review the topics you missed and practice with some code examples — you're getting there!";
+        } else if (pct >= 35) {
+          title = "📚 Keep Studying!";
+          msg =
+            "JavaScript has a lot of concepts to master. Review variables, functions, and arrays first, then try again!";
+        } else {
+          title = "🌱 Just Getting Started!";
+          msg =
+            "Everyone starts somewhere! Read through some beginner JS tutorials and come back — you'll improve fast!";
+        }
+
+        $("result-title").textContent = title;
+        $("result-msg").textContent = msg;
+
+        showScreen("results");
+      }
+
+      $("play-again-btn").addEventListener("click", startGame);
+      $("menu-btn").addEventListener("click", () => showScreen("intro"));
+    </script>
+  </body>
+</html>
